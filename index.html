@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>הזמנה לאירוע השקת ספר תולדות חיי</title>
+<meta name="description" content="שבת 26.12.26 · 17:00 · מתחם WIDE OPEN, רמת ישי">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#9bc4c3">
+<meta property="og:type" content="website">
+<meta property="og:title" content="הזמנה לאירוע השקת ספר תולדות חיי">
+<meta property="og:description" content="שבת 26.12.26 · 17:00 · מתחם WIDE OPEN, רמת ישי">
+<meta property="og:image" content="https://izhar.github.io/book-launch/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<style>
+  :root { --teal: #9bc4c3; --teal-dark: #2f5f5e; --cream: #fcefe6; --ink: #4a4a4a; --red: #b5523b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--teal); color: var(--ink);
+    font-family: "Assistant", "Rubik", "Arial Hebrew", Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+  main { max-width: 560px; margin: 0 auto; padding-bottom: 190px; }
+  .card { position: relative; line-height: 0; }
+  .card img { width: 100%; height: auto; display: block; }
+  /* clickable area over the "Waze" line in the invitation */
+  .hot { position: absolute; left: 57%; top: 52.3%; width: 32%; height: 4.6%; border-radius: 6px; }
+  .hot:active { background: rgba(47,95,94,.15); }
+
+  .bar { position: fixed; inset: auto 0 0 0; background: #fff; box-shadow: 0 -6px 24px rgba(0,0,0,.12);
+    border-radius: 20px 20px 0 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); }
+  .bar-in { max-width: 520px; margin: 0 auto; text-align: center; }
+  .q { font-size: 20px; font-weight: 700; margin: 0 0 14px; color: #333; }
+  .sub { font-size: 16px; margin: -6px 0 14px; color: #666; }
+  .row { display: flex; gap: 12px; justify-content: center; }
+  button { font: inherit; border: 0; border-radius: 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .big { flex: 1; font-size: 20px; font-weight: 700; padding: 16px 8px; }
+  .yes { background: var(--teal-dark); color: #fff; }
+  .no { background: #eee; color: #444; }
+  .big:active { transform: scale(.98); }
+  .step { display: inline-flex; align-items: center; gap: 18px; }
+  .step button { width: 52px; height: 52px; font-size: 28px; background: #eee; color: #333; }
+  .step output { font-size: 30px; font-weight: 700; min-width: 40px; }
+  .link { background: none; color: var(--teal-dark); text-decoration: underline; font-size: 16px; padding: 10px; margin-top: 6px; }
+  .note { font-size: 14px; color: #888; min-height: 20px; margin-top: 6px; }
+  .err { color: var(--red); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <img src="invitation.jpg" width="1269" height="1800"
+         alt="הזמנה לאירוע השקת ספר תולדות חיי. יום שבת, 26.12.26, שעה 17:00. מתחם WIDE OPEN, רחוב הצפצפה, אזור התעשייה, רמת ישי. בברכה, מנחם רביד">
+    <a class="hot" href="https://www.waze.com/ul?place=w.23068999.230493383.80211&navigate=yes" aria-label="ניווט ב-Waze"></a>
+  </div>
+</main>
+
+<div class="bar" id="bar" aria-live="polite">
+  <div class="bar-in">
+    <!-- loading -->
+    <div data-s="loading"><p class="q">רגע…</p></div>
+
+    <!-- link without a valid personal ID -->
+    <div data-s="nolink" hidden>
+      <p class="q">לאישור הגעה</p>
+      <p class="sub">יש להשתמש בקישור האישי שנשלח אליכם בוואטסאפ</p>
+    </div>
+
+    <!-- not answered yet -->
+    <div data-s="ask" hidden>
+      <p class="q"><span class="nm"></span>, נשמח לראותך! תגיעו?</p>
+      <div class="row">
+        <button class="big yes" data-r="yes">מגיע/ה ✅</button>
+        <button class="big no" data-r="no">לא אגיע</button>
+      </div>
+    </div>
+
+    <!-- answered yes -->
+    <div data-s="yes" hidden>
+      <p class="q">תודה <span class="nm"></span>! 🎉 נתראה ב־26.12</p>
+      <p class="sub">כמה תהיו בסך הכול (כולל אותך)?</p>
+      <div class="step">
+        <button data-d="1" aria-label="עוד אחד">+</button>
+        <output id="cnt">1</output>
+        <button data-d="-1" aria-label="אחד פחות">−</button>
+      </div>
+      <div><button class="link" data-r="no">שינוי: לא אוכל להגיע</button></div>
+    </div>
+
+    <!-- answered no -->
+    <div data-s="no" hidden>
+      <p class="q">תודה שעדכנת, <span class="nm"></span> 💙</p>
+      <p class="sub">נתגעגע!</p>
+      <div><button class="link" data-r="yes">שינוי: אגיע בכל זאת</button></div>
+    </div>
+
+    <div class="note" id="note"></div>
+  </div>
+</div>
+
+<script>
+// Fill in after deploying the Apps Script (the URL that ends with /exec).
+// Leave empty to run in demo mode (answers are saved only in this browser).
+const API_URL = '';
+
+const g = new URLSearchParams(location.search).get('g') || '';
+const $ = s => document.querySelector(s);
+const note = $('#note');
+let count = 1, saveTimer = null;
+
+function show(state) {
+  document.querySelectorAll('[data-s]').forEach(el => el.hidden = el.dataset.s !== state);
+}
+function msg(text, isErr) { note.textContent = text || ''; note.className = 'note' + (isErr ? ' err' : ''); }
+
+const api = API_URL ? {
+  async get() { return (await fetch(API_URL + '?g=' + encodeURIComponent(g))).json(); },
+  async post(body) {
+    const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+    return res.json();
+  },
+} : { // demo mode
+  async get() { const s = JSON.parse(localStorage.getItem('demo') || '{}'); return { ok: true, name: 'דנה', status: s.status || '', count: s.count || '' }; },
+  async post(b) { await new Promise(r => setTimeout(r, 400)); const s = { status: b.r, count: b.r === 'yes' ? (b.n || 1) : '' }; localStorage.setItem('demo', JSON.stringify(s)); return { ok: true, ...s }; },
+};
+
+async function answer(r, n) {
+  msg('שומר…');
+  try {
+    const res = await api.post({ g, r, n });
+    if (!res.ok) throw new Error(res.error);
+    if (r === 'yes') { count = res.count || 1; $('#cnt').value = count; }
+    show(r);
+    msg(n ? 'נשמר ✓' : '');
+  } catch (e) {
+    msg('לא הצלחנו לשמור. בדקו את החיבור ונסו שוב.', true);
+  }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.r) answer(b.dataset.r);
+  if (b.dataset.d) {
+    count = Math.min(20, Math.max(1, count + Number(b.dataset.d)));
+    $('#cnt').value = count;
+    msg('');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => answer('yes', count), 700); // save once they stop tapping
+  }
+});
+
+(async () => {
+  if (!/^[a-z0-9]{6}$/.test(g)) return show('nolink');
+  try {
+    const res = await api.get();
+    if (!res.ok) return show('nolink');
+    document.querySelectorAll('.nm').forEach(el => el.textContent = res.name);
+    count = res.count || 1;
+    $('#cnt').value = count;
+    show(res.status || 'ask');
+  } catch (e) {
+    show('nolink');
+    msg('לא הצלחנו להתחבר. נסו לרענן את הדף.', true);
+  }
+})();
+</script>
+</body>
+</html>

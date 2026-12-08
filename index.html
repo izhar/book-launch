@@ -66,10 +66,10 @@
 
     <!-- not answered yet -->
     <div data-s="ask" hidden>
-      <p class="q"><span class="nm"></span>, נשמח לראותך! תגיעו?</p>
+      <p class="q"><span class="nm"></span>, <span data-f="נשמח לראותך! תגיעי?" data-p="נשמח לראותכם! תגיעו?">נשמח לראותכם! תגיעו?</span></p>
       <div class="row">
-        <button class="big yes" data-r="yes">נגיע ✅</button>
-        <button class="big no" data-r="no">לצערי לא נוכל</button>
+        <button class="big yes" data-r="yes"><span data-f="אגיע" data-p="נגיע">נגיע</span> ✅</button>
+        <button class="big no" data-r="no"><span data-f="לצערי לא אוכל" data-p="לצערי לא נוכל">לצערי לא נוכל</span></button>
       </div>
     </div>
 
@@ -83,7 +83,7 @@
     <!-- answered no -->
     <div data-s="no" hidden>
       <div class="ok">✓</div>
-      <p class="q">תשובתכם התקבלה</p>
+      <p class="q"><span data-f="תשובתך התקבלה" data-p="תשובתכם התקבלה">תשובתכם התקבלה</span></p>
       <p class="sub">תודה <span class="nm"></span>, נתגעגע 💙</p>
     </div>
 
@@ -112,7 +112,7 @@ const api = API_URL ? {
     return res.json();
   },
 } : { // demo mode
-  async get() { const s = JSON.parse(localStorage.getItem('demo') || '{}'); return { ok: true, name: 'דנה', status: s.status || '', count: s.count || '' }; },
+  async get() { const s = JSON.parse(localStorage.getItem('demo') || '{}'); return { ok: true, name: 'דנה', status: s.status || '', count: s.count || '', expected: Number(new URLSearchParams(location.search).get('e') || 2) }; },
   async post(b) { await new Promise(r => setTimeout(r, 400)); const s = { status: b.r, count: b.r === 'yes' ? (b.n || 1) : '' }; localStorage.setItem('demo', JSON.stringify(s)); return { ok: true, ...s }; },
 };
 
@@ -146,6 +146,9 @@ document.addEventListener('click', e => {
     const res = await api.get();
     if (!res.ok) return show('nolink');
     document.querySelectorAll('.nm').forEach(el => el.textContent = res.name);
+    // Wording: expected attendees 2 → singular feminine, otherwise plural
+    const form = Number(res.expected) === 2 ? 'f' : 'p';
+    document.querySelectorAll('[data-f]').forEach(el => el.textContent = el.dataset[form]);
     show(res.status || 'ask');
   } catch (e) {
     show('nolink');
